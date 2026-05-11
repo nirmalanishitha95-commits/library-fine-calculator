@@ -1,0 +1,663 @@
+================================================================
+  LIBRARY FINE CALCULATOR
+  Complete Setup & Run Guide for Beginners
+  (VS Code + Maven + Tomcat 10 + MySQL)
+================================================================
+
+TABLE OF CONTENTS
+-----------------
+  A. Prerequisites – What to Install
+  B. MySQL Setup
+  C. Project Setup in VS Code
+  D. Configure DB Password
+  E. Build with Maven
+  F. Deploy to Tomcat
+  G. Run the Application
+  H. Common Errors & Fixes
+  I. Viva Questions & Answers
+  J. Project File Explanations
+
+
+================================================================
+A. PREREQUISITES – WHAT TO INSTALL
+================================================================
+
+1. JAVA JDK 17 (or 21)
+   ─────────────────────
+   Download: https://adoptium.net/  (choose "Temurin JDK 17")
+   After installing, open Command Prompt (cmd) and verify:
+     java -version
+   Expected output:
+     openjdk version "17.x.x" ...
+
+   Set JAVA_HOME (Windows):
+     1. Search "Environment Variables" in Start Menu
+     2. Click "Environment Variables..."
+     3. Under System Variables → New:
+        Variable name:  JAVA_HOME
+        Variable value: C:\Program Files\Eclipse Adoptium\jdk-17.x.x
+     4. Find "Path" → Edit → New → %JAVA_HOME%\bin
+
+2. APACHE MAVEN 3.9+
+   ───────────────────
+   Download: https://maven.apache.org/download.cgi
+   (Binary zip archive, e.g., apache-maven-3.9.x-bin.zip)
+
+   Install:
+     1. Extract to C:\apache-maven-3.9.x
+     2. Add MAVEN_HOME environment variable:
+        Variable name:  MAVEN_HOME
+        Variable value: C:\apache-maven-3.9.x
+     3. Add to Path: %MAVEN_HOME%\bin
+
+   Verify:
+     mvn -version
+   Expected: Apache Maven 3.9.x ...
+
+3. APACHE TOMCAT 10.1
+   ───────────────────
+   Download: https://tomcat.apache.org/download-10.cgi
+   (Windows Service Installer OR zip)
+
+   Extract to: C:\tomcat10
+
+   IMPORTANT: Must use Tomcat 10.x (NOT Tomcat 9) because this
+   project uses Jakarta EE 10 (jakarta.servlet.*), not javax.servlet.*
+
+4. MYSQL 8.0+
+   ────────────
+   Download: https://dev.mysql.com/downloads/mysql/
+   (MySQL Community Server)
+
+   During install, set root password. REMEMBER THIS PASSWORD.
+
+   Also install MySQL Workbench for easy database management:
+   https://dev.mysql.com/downloads/workbench/
+
+5. VISUAL STUDIO CODE
+   ────────────────────
+   Download: https://code.visualstudio.com/
+
+   Install these VS Code Extensions:
+     a) Extension Pack for Java  (by Microsoft)
+        – includes Java language support, debugger, Maven tools
+     b) Community Server Connectors  (by Red Hat)
+        – adds Tomcat server support to VS Code
+     c) XML  (by Red Hat) – for web.xml syntax highlighting
+
+   How to install extensions:
+     Ctrl+Shift+X → search the name → click Install
+
+
+================================================================
+B. MYSQL DATABASE SETUP
+================================================================
+
+1. Open MySQL Workbench (or MySQL Command Line Client)
+
+2. Connect to your local MySQL server with root credentials
+
+3. Run the SQL setup script:
+   Option A – From file:
+     File → Open SQL Script → select database_setup.sql
+     Click Execute (lightning bolt icon)
+
+   Option B – Copy-paste the contents of database_setup.sql
+     into the query editor and click Execute
+
+4. Verify it worked:
+     SHOW DATABASES;
+     -- should show: librarydb
+
+     USE librarydb;
+     DESCRIBE students;
+     -- should show all 6 columns: id, student_name, book_name, due_days, fine, created_at
+
+     SELECT * FROM students;
+     -- should show 5 sample rows
+
+
+================================================================
+C. PROJECT SETUP IN VS CODE
+================================================================
+
+1. Open VS Code
+
+2. File → Open Folder → select the LibraryFineCalculator folder
+   (the folder that contains pom.xml)
+
+3. VS Code will detect the Maven project and show the Java Projects
+   panel on the left sidebar.
+
+
+================================================================
+D. CONFIGURE YOUR DATABASE PASSWORD
+================================================================
+
+IMPORTANT: Open this file and update the password:
+  src/main/java/com/library/DBConnection.java
+
+Find line:
+  private static final String PASSWORD = "root";
+
+Change "root" to YOUR actual MySQL root password.
+Save the file (Ctrl+S).
+
+If your MySQL username is not "root", update that too:
+  private static final String USERNAME = "root";
+
+
+================================================================
+E. BUILD WITH MAVEN
+================================================================
+
+In VS Code, open the Terminal:
+  View → Terminal   (or Ctrl+` backtick)
+
+Run this Maven command:
+  mvn clean package
+
+What this does:
+  clean   → deletes old compiled files (target/ folder)
+  package → compiles Java, runs any tests, creates the WAR file
+
+Expected output (last few lines):
+  [INFO] BUILD SUCCESS
+  [INFO] Total time: X.XXX s
+
+The WAR file is created at:
+  target/LibraryFineCalculator.war
+
+If you see BUILD FAILURE, check:
+  – Java version (must be 17+)
+  – Maven is in PATH
+  – Internet connection (Maven downloads dependencies)
+  – pom.xml is not corrupted
+
+
+================================================================
+F. DEPLOY TO TOMCAT
+================================================================
+
+METHOD 1 – Manual Copy (Simplest)
+───────────────────────────────────
+1. Copy target/LibraryFineCalculator.war
+2. Paste into Tomcat's webapps folder:
+   C:\tomcat10\webapps\
+3. Start Tomcat (see step G)
+4. Tomcat auto-extracts the WAR when it starts
+
+METHOD 2 – VS Code Community Server Connectors
+───────────────────────────────────────────────
+1. In VS Code left sidebar, look for "Servers" icon
+   (from Community Server Connectors extension)
+2. Click "+" to add a new server
+3. Select "Apache Tomcat" → choose your Tomcat installation folder
+4. Right-click the server → Start
+5. Right-click the server → Add Deployment → choose the WAR file
+
+
+================================================================
+G. RUN THE APPLICATION
+================================================================
+
+Start MySQL (if not already running):
+  – Windows: MySQL usually starts automatically as a service
+  – Or open Services (Win+R → services.msc) → MySQL80 → Start
+
+Start Tomcat:
+  Windows:
+    C:\tomcat10\bin\startup.bat   (double-click or run in cmd)
+
+  Linux/Mac:
+    ./catalina.sh run   (from tomcat/bin/)
+
+Wait for Tomcat to finish starting (look for "Server startup in X ms")
+
+Open your browser and go to:
+  http://localhost:8080/LibraryFineCalculator/
+
+You should see the Library Fine Calculator form!
+
+Stop Tomcat when done:
+  C:\tomcat10\bin\shutdown.bat
+
+
+================================================================
+H. COMMON ERRORS & FIXES
+================================================================
+
+ERROR 1: HTTP 404 – The requested resource is not available
+──────────────────────────────────────────────────────────
+Causes & Fixes:
+  a) WAR not deployed:
+     – Verify LibraryFineCalculator.war is in tomcat/webapps/
+     – Restart Tomcat and wait for extraction
+
+  b) Wrong URL:
+     – URL must be: http://localhost:8080/LibraryFineCalculator/
+     – The context path matches the WAR file name exactly
+
+  c) @WebServlet URL mismatch:
+     – Servlet is mapped to /calculateFine
+     – Form action must be: ${pageContext.request.contextPath}/calculateFine
+
+  d) Maven build failed:
+     – Run: mvn clean package
+     – Check for [ERROR] lines in the output
+
+
+ERROR 2: JDBC Driver Not Found / ClassNotFoundException
+────────────────────────────────────────────────────────
+Cause:  mysql-connector-j JAR is not in the classpath
+Fixes:
+  a) Check pom.xml has this dependency (without <scope>provided</scope>):
+       <dependency>
+           <groupId>com.mysql</groupId>
+           <artifactId>mysql-connector-j</artifactId>
+           <version>8.3.0</version>
+       </dependency>
+  b) Run: mvn clean package  (re-downloads dependencies)
+  c) Verify JAR is in: target/LibraryFineCalculator/WEB-INF/lib/
+  d) Do NOT put the JAR in Tomcat's lib/ – keep it in WEB-INF/lib/
+
+
+ERROR 3: Access Denied for User 'root'@'localhost'
+────────────────────────────────────────────────────
+Cause:  Wrong MySQL password in DBConnection.java
+Fix:
+  1. Open DBConnection.java
+  2. Update: private static final String PASSWORD = "YourActualPassword";
+  3. Run: mvn clean package
+  4. Redeploy the WAR
+
+
+ERROR 4: Communications Link Failure
+──────────────────────────────────────
+Cause:  MySQL is not running
+Fix:
+  – Windows: Open Services → find MySQL80 → Start
+  – Or run: net start MySQL80  (as Administrator in cmd)
+  – Verify MySQL is listening on port 3306:
+      netstat -an | findstr 3306
+
+
+ERROR 5: Port 8080 Already in Use
+───────────────────────────────────
+Cause:  Another program is using port 8080
+Fixes:
+  a) Find and kill the process:
+       Windows: netstat -ano | findstr :8080
+       Then: taskkill /PID <the-pid-shown> /F
+
+  b) Change Tomcat port:
+     Edit: C:\tomcat10\conf\server.xml
+     Find: <Connector port="8080" ...
+     Change to: <Connector port="8090" ...
+     Then access: http://localhost:8090/LibraryFineCalculator/
+
+
+ERROR 6: Maven Dependency Download Failure
+───────────────────────────────────────────
+Cause:  No internet or Maven repository issue
+Fixes:
+  a) Check your internet connection
+  b) Delete Maven cache and retry:
+       Windows: delete C:\Users\YourName\.m2\repository
+       Then run: mvn clean package  (re-downloads everything)
+  c) Check corporate firewall/proxy settings
+
+
+ERROR 7: Servlet Not Mapped (405 Method Not Allowed)
+──────────────────────────────────────────────────────
+Cause:  Accessing /calculateFine via GET instead of POST
+Fix:
+  – This URL only accepts POST (form submission)
+  – Do not type it directly in the browser address bar
+  – Always submit via the form on index.jsp
+
+
+ERROR 8: Unknown Database 'librarydb'
+──────────────────────────────────────
+Cause:  Database not created
+Fix:
+  – Run database_setup.sql in MySQL Workbench
+  – Verify: SHOW DATABASES;  (should list librarydb)
+
+
+================================================================
+I. VIVA QUESTIONS & ANSWERS
+================================================================
+
+Q1: What is JDBC?
+─────────────────
+JDBC (Java Database Connectivity) is a Java API that provides a
+standard way for Java programs to connect to and interact with
+relational databases (MySQL, Oracle, PostgreSQL, etc.).
+
+Key JDBC components:
+  – DriverManager   : manages available JDBC drivers
+  – Connection      : represents an open DB connection
+  – Statement       : executes SQL queries
+  – PreparedStatement: parameterised SQL (safer, faster)
+  – ResultSet       : holds rows returned by a SELECT query
+
+Without JDBC, Java cannot talk to any database.
+
+─────────────────────────────────────────────────────────────────
+
+Q2: What is a Servlet?
+────────────────────────
+A Servlet is a Java class that runs on a web server (like Tomcat)
+and handles HTTP requests from web browsers.
+
+How it works:
+  1. Browser sends HTTP request to http://server/app/url
+  2. Tomcat finds the Servlet mapped to that URL
+  3. Servlet processes the request (reads form data, queries DB, etc.)
+  4. Servlet sends back an HTTP response (HTML page, JSON, redirect)
+
+A Servlet extends HttpServlet and overrides doGet() or doPost().
+
+In this project:
+  FineCalculatorServlet handles POST requests from the HTML form.
+
+─────────────────────────────────────────────────────────────────
+
+Q3: Difference between JSP and Servlet
+────────────────────────────────────────
+JSP (JavaServer Pages):
+  – HTML file with embedded Java code
+  – Good for PRESENTING data (the View in MVC)
+  – Easy to write HTML without lots of out.println()
+  – Example: index.jsp, result.jsp
+
+Servlet:
+  – Java class with embedded response code
+  – Good for PROCESSING logic (the Controller in MVC)
+  – Better for reading parameters, calling DB, redirecting
+  – Example: FineCalculatorServlet.java
+
+In MVC pattern:
+  Model      → Student.java        (data)
+  View       → index.jsp, result.jsp (display)
+  Controller → FineCalculatorServlet (logic)
+
+Internally, Tomcat converts JSP files into Servlets behind the scenes.
+JSP is just a convenience syntax for writing Servlets.
+
+─────────────────────────────────────────────────────────────────
+
+Q4: Why use PreparedStatement instead of Statement?
+────────────────────────────────────────────────────
+Statement example (DANGEROUS):
+  String sql = "INSERT INTO students VALUES ('" + name + "', ...)";
+  stmt.execute(sql);
+
+If name = "Robert'); DROP TABLE students;--"
+  → SQL injection attack! Entire table gets deleted!
+
+PreparedStatement example (SAFE):
+  String sql = "INSERT INTO students VALUES (?, ...)";
+  PreparedStatement ps = conn.prepareStatement(sql);
+  ps.setString(1, name);  // name is escaped automatically
+
+Benefits of PreparedStatement:
+  1. SQL Injection Prevention – user input is never treated as SQL
+  2. Better Performance      – SQL is pre-compiled by the DB
+  3. Cleaner Code            – no string concatenation
+  4. Type Safety             – setString(), setInt(), setDouble()
+
+ALWAYS use PreparedStatement for user-supplied values.
+
+─────────────────────────────────────────────────────────────────
+
+Q5: What is Apache Tomcat?
+───────────────────────────
+Apache Tomcat is an open-source web server and Servlet container
+that implements the Jakarta Servlet and JSP specifications.
+
+What it does:
+  – Hosts Java web applications (WAR files)
+  – Receives HTTP requests and routes them to Servlets
+  – Compiles and runs JSP pages
+  – Manages application lifecycle (deploy, undeploy, reload)
+
+Why Tomcat (not just a simple HTTP server)?
+  A plain web server (like Apache HTTPD) only serves static files.
+  Tomcat understands Java – it can execute Java code in response
+  to HTTP requests, which is what Servlets and JSPs need.
+
+Default port: 8080
+Config file:  tomcat/conf/server.xml
+Deploy folder: tomcat/webapps/
+
+─────────────────────────────────────────────────────────────────
+
+Q6: What is RequestDispatcher?
+────────────────────────────────
+RequestDispatcher is a JDBC interface (actually a Servlet API
+interface) that allows one Servlet/JSP to forward a request to
+another resource (Servlet, JSP, or HTML) on the same server.
+
+Two methods:
+  forward()  – transfers control to another resource.
+               The SAME request/response objects are shared.
+               Browser URL does NOT change.
+               Used in this project to go from Servlet → result.jsp
+
+  include()  – includes the output of another resource in the
+               current response. Like server-side includes.
+
+How it's used in this project:
+  // In FineCalculatorServlet.java
+  request.setAttribute("student", student);  // attach data
+  RequestDispatcher rd = request.getRequestDispatcher("/result.jsp");
+  rd.forward(request, response);             // transfer to JSP
+
+  // In result.jsp
+  ${student.studentName}  // reads the attribute
+
+vs sendRedirect():
+  sendRedirect() sends a 302 response that makes the browser
+  make a NEW request. Request attributes are lost.
+  forward() keeps the same request, so attributes survive.
+
+─────────────────────────────────────────────────────────────────
+
+Q7: What is Maven?
+────────────────────
+Maven is a build automation and project management tool for Java.
+
+Key features:
+  – Dependency management: downloads JAR files automatically
+  – Build lifecycle: compile → test → package → install → deploy
+  – pom.xml: the project configuration file (like package.json in Node)
+  – Standard project structure (src/main/java, src/main/webapp, etc.)
+
+Common Maven commands:
+  mvn clean          – deletes the target/ folder
+  mvn compile        – compiles Java source files
+  mvn test           – runs unit tests
+  mvn package        – creates WAR/JAR file
+  mvn clean package  – clean then package (most common)
+
+─────────────────────────────────────────────────────────────────
+
+Q8: What is MVC Architecture?
+───────────────────────────────
+MVC = Model-View-Controller, a design pattern that separates:
+
+  Model (M):
+    – Represents data and business logic
+    – In this project: Student.java (holds one student's fine data)
+
+  View (V):
+    – Displays data to the user
+    – In this project: index.jsp (form), result.jsp (results)
+
+  Controller (C):
+    – Handles user input, coordinates Model and View
+    – In this project: FineCalculatorServlet.java
+
+Benefits:
+  – Separation of concerns (each part has one job)
+  – Easier to maintain and test
+  – Can change the View without touching the Model
+
+─────────────────────────────────────────────────────────────────
+
+Q9: What is the difference between forward() and sendRedirect()?
+─────────────────────────────────────────────────────────────────
+forward():
+  – Server-side transfer
+  – Same request/response objects
+  – Browser URL stays the same (shows /calculateFine not /result.jsp)
+  – Request attributes are preserved
+  – Faster (no extra HTTP round-trip)
+  – Can only forward to resources in the SAME application
+
+sendRedirect():
+  – Server sends 302 status to browser
+  – Browser makes a NEW HTTP request to the new URL
+  – Browser URL changes to the new URL
+  – Request attributes are LOST (new request object)
+  – Slightly slower (extra HTTP round-trip)
+  – Can redirect to ANY URL (even external sites)
+
+Use forward() when: passing data to JSP (Servlet → JSP)
+Use sendRedirect() when: preventing form re-submission on refresh (Post-Redirect-Get pattern)
+
+
+================================================================
+J. PROJECT FILE EXPLANATIONS
+================================================================
+
+FILE: pom.xml
+─────────────
+Purpose: Maven project configuration
+What it does:
+  – Declares the project identity (groupId, artifactId, version)
+  – Lists all required libraries (dependencies):
+    * jakarta.servlet-api  → Servlet/JSP API classes
+    * mysql-connector-j    → JDBC driver for MySQL
+    * jstl                 → JSP tag library (fmt:formatNumber)
+  – Configures the build to produce a WAR file
+  – Sets Java 17 as the compiler version
+
+─────────────────────────────────────────────────────────────────
+
+FILE: DBConnection.java
+───────────────────────
+Purpose: Provides a MySQL database connection
+What it does:
+  – Stores the JDBC URL, username, and password as constants
+  – Loads the MySQL JDBC driver class in a static initialiser
+  – Provides getConnection() method that returns a live Connection
+  – Private constructor prevents instantiation (utility class)
+
+Important concept: try-with-resources
+  Callers should use:
+    try (Connection conn = DBConnection.getConnection()) { ... }
+  This ensures conn.close() is called automatically, even on error.
+
+─────────────────────────────────────────────────────────────────
+
+FILE: Student.java
+───────────────────
+Purpose: Data model (POJO/JavaBean) representing one fine record
+What it does:
+  – Has private fields: id, studentName, bookName, dueDays, fine
+  – Has public getters and setters for each field
+  – Has a no-arg constructor (required by JavaBeans spec)
+  – Has a parameterised constructor for convenient object creation
+  – toString() for easy debugging
+
+JSP EL uses JavaBean convention:
+  ${student.studentName} calls student.getStudentName() automatically
+
+─────────────────────────────────────────────────────────────────
+
+FILE: FineCalculatorServlet.java
+──────────────────────────────────
+Purpose: The application controller
+What it does:
+  1. doPost() handles the HTML form submission
+  2. Reads student name, book name, late days from form
+  3. Validates inputs (not null, not empty, valid integer)
+  4. Calls calculateFine() to compute the fine
+  5. Creates a Student object with all data
+  6. Inserts the record into MySQL using PreparedStatement
+  7. Puts the Student object in the request scope
+  8. Forwards to result.jsp
+
+calculateFine() implements the fine rules:
+  0 days    → Rs. 0
+  1-5 days  → Rs. 2/day
+  6-10 days → Rs. 5/day
+  >10 days  → Rs. 10/day
+
+─────────────────────────────────────────────────────────────────
+
+FILE: index.jsp
+────────────────
+Purpose: The home page with the data entry form
+What it does:
+  – Displays the Fine Rules info card
+  – Shows error messages from the Servlet (${errorMessage})
+  – Has an HTML form that POSTs to /calculateFine
+  – Has 3 input fields: studentName, bookName, dueDays
+  – Has a live JavaScript fine preview (client-side, UX only)
+  – Links to style.css for styling
+
+─────────────────────────────────────────────────────────────────
+
+FILE: result.jsp
+─────────────────
+Purpose: Displays the calculated fine result
+What it does:
+  – Shows a success confirmation banner
+  – Displays student name, book name, late days, fine amount
+  – Shows the calculation breakdown (e.g., "7 days × Rs.5 = Rs.35")
+  – Uses JSTL <fmt:formatNumber> to display fine as "35.00"
+  – Has buttons to add another record or print the receipt
+  – Guards against direct URL access (redirects home if no data)
+
+─────────────────────────────────────────────────────────────────
+
+FILE: style.css
+────────────────
+Purpose: Complete styling for the entire application
+What it does:
+  – Uses CSS Custom Properties (variables) for the colour system
+  – Implements a clean, professional card-based layout
+  – Makes the design responsive (works on mobile and desktop)
+  – Adds smooth transitions and hover effects
+  – Includes print styles for the result page
+
+─────────────────────────────────────────────────────────────────
+
+FILE: WEB-INF/web.xml
+──────────────────────
+Purpose: Web application deployment descriptor
+What it does:
+  – Sets the welcome file (index.jsp is shown at the root URL)
+  – Configures custom 404 and 500 error pages
+  – Sets session timeout to 30 minutes
+  – Uses Jakarta EE 10 namespace (required for Tomcat 10)
+
+─────────────────────────────────────────────────────────────────
+
+FILE: database_setup.sql
+─────────────────────────
+Purpose: One-time MySQL database initialisation script
+What it does:
+  – Creates the librarydb database
+  – Creates the students table with all 6 columns
+  – Adds an index on student_name for faster queries
+  – Inserts 5 sample rows for testing
+
+
+================================================================
+  FINAL URL:  http://localhost:8080/LibraryFineCalculator/
+================================================================

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  web.xml  –  Web Application Deployment Descriptor
+  ==================================================
+  Purpose:
+    Tells Tomcat (the Servlet container) how to configure this
+    web application. Every Jakarta EE/Java web app has one of these.
+
+  Why needed:
+    Although @WebServlet annotation handles Servlet mapping, web.xml
+    gives us control over:
+      - Application display name
+      - Welcome file (first page Tomcat shows)
+      - Error pages (custom 404/500 pages)
+      - Session timeout
+      - Security constraints (if needed later)
+
+  Version:
+    xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0"
+    matches Tomcat 10.x which uses Jakarta EE 10 / Servlet 6.0.
+    (Older Tomcat 9 uses javax.servlet, NOT jakarta.servlet)
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <!-- ── Display Name ───────────────────────────────────────── -->
+    <!-- Shown in Tomcat Manager and IDE server views -->
+    <display-name>Library Fine Calculator</display-name>
+
+    <!-- ── Session Configuration ──────────────────────────────── -->
+    <!-- Session will expire after 30 minutes of inactivity -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <!-- ── Welcome Files ──────────────────────────────────────── -->
+    <!--
+        When the user visits http://localhost:8080/LibraryFineCalculator/
+        (no specific file mentioned), Tomcat looks for files in this
+        order and serves the first one it finds.
+    -->
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+        <welcome-file>index.html</welcome-file>
+    </welcome-file-list>
+
+    <!-- ── Custom Error Pages ─────────────────────────────────── -->
+    <!--
+        Instead of Tomcat's default ugly error pages, show our own.
+
+        404 = Page Not Found
+              (wrong URL, servlet not mapped, file missing)
+        500 = Internal Server Error
+              (Java exception in Servlet / JSP)
+    -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error404.jsp</location>
+    </error-page>
+
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error500.jsp</location>
+    </error-page>
+
+</web-app>
